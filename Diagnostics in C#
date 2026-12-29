@@ -1,0 +1,140 @@
+# C# Conditional Attribute vs. #if Directive
+
+In C#, both `[Conditional]` and `#if` are used to control which code is included during compilation. Although they may produce similar results in some situations, they work differently and serve different purposes.
+
+## 1. Conditional Attribute
+
+The `ConditionalAttribute` belongs to the `System.Diagnostics` namespace.
+
+It can be applied to methods to specify that calls to those methods should only be included when a particular compilation symbol is defined.
+
+**Example:**
+
+```csharp
+using System;
+using System.Diagnostics;
+
+class Program
+{
+    [Conditional("DEBUG")]
+    static void LogStatus()
+    {
+        Console.WriteLine("Debug mode");
+    }
+
+    static void Main()
+    {
+        LogStatus();
+    }
+}
+```
+
+If the `DEBUG` symbol is defined, the method call is included in the compiled code.
+
+Otherwise, the method call is omitted by the compiler.
+
+**Important:** The method definition itself is not removed. Only calls to the method are omitted.
+
+## 2. #if Preprocessor Directive
+
+The `#if` directive allows you to conditionally include or exclude sections of source code based on compilation symbols.
+
+**Example:**
+
+```csharp
+class Program
+{
+    static void LogStatus()
+    {
+        Console.WriteLine("Debug mode");
+    }
+
+    static void Main()
+    {
+        #if DEBUG
+        LogStatus();
+        #endif
+    }
+}
+```
+
+If `DEBUG` is defined, the code inside the `#if` block is compiled.
+
+Otherwise, the entire block is excluded from compilation.
+
+Unlike `ConditionalAttribute`, `#if` can control almost any section of source code, including method definitions, classes, variables, and method calls.
+
+## 3. What If We Use #if Only Around the Method Call?
+
+Consider these two examples:
+
+**Using ConditionalAttribute:**
+
+```csharp
+[Conditional("DEBUG")]
+static void LogStatus()
+{
+    Console.WriteLine("Debug mode");
+}
+
+LogStatus();
+```
+
+**Using #if:**
+
+```csharp
+static void LogStatus()
+{
+    Console.WriteLine("Debug mode");
+}
+
+#if DEBUG
+LogStatus();
+#endif
+```
+
+When `DEBUG` is not defined, both approaches omit the method call from the compiled code.
+
+Therefore, in this particular scenario, their behavior is effectively the same.
+
+However, there are still important differences:
+
+- With `ConditionalAttribute`, the condition is associated with the method itself. All calls to that method are affected automatically.
+- With `#if`, you must explicitly wrap each method call that should be conditional.
+- With `#if`, you can also exclude the method definition itself, whereas `ConditionalAttribute` does not remove the method definition.
+- In both approaches, arguments passed to an omitted method call are not evaluated.
+
+## 4. Key Differences
+
+| Feature | ConditionalAttribute | #if |
+|---|---|---|
+| Compilation-time control | Yes | Yes |
+| Can omit method calls | Yes | Yes |
+| Can omit method definitions | No | Yes |
+| Can control arbitrary code sections | No | Yes |
+| Condition is associated with the method | Yes | No |
+
+## 5. When Should You Use Each One?
+
+**Use ConditionalAttribute when:**
+
+- You want to conditionally execute calls to a specific method.
+- You have debugging or diagnostic methods that should only be called in certain build configurations.
+- You want all calls to a method to follow the same compilation condition automatically.
+
+**Use #if when:**
+
+- You need to conditionally include or exclude larger sections of code.
+- You want to control class, method, or variable definitions.
+- You need different implementations for different compilation configurations.
+
+## Conclusion
+
+Although `ConditionalAttribute` and `#if` can produce similar results when used only around method calls, they are not interchangeable in every situation.
+
+The main distinction is:
+
+- `ConditionalAttribute` controls whether calls to a particular method are included in the compiled code.
+- `#if` controls whether a section of source code is included in compilation.
+
+Choosing between them depends on the scope of conditional compilation you need.
